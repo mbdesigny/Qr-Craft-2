@@ -1,0 +1,235 @@
+<resources>
+    <string name="app_name">Qr Craft</string>
+    <string name="tile_label">QuickScan</string>
+    <string name="tile_subtitle_ready">Tap to scan QR</string>
+    <string name="tile_subtitle_permission">Allow camera</string>
+    <string name="tile_subtitle_locked">Lock screen ready</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Tile</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Qr Craft</string>
+    <string name="home_subtitle">Instant offline QR &amp; barcode scanner</string>
+    <string name="home_scan_now">Scan Now</string>
+    <string name="home_scan_now_desc">Open camera or gallery immediately</string>
+    <string name="home_add_tile">Add to Quick Settings</string>
+    <string name="home_add_tile_desc">Pin the scanner tile so it never disappears</string>
+    <string name="home_tile_added">Qr Craft tile added to Quick Settings</string>
+    <string name="home_tile_already_added">Qr Craft tile is already in Quick Settings</string>
+    <string name="home_tile_request_dismissed">Add tile manually from Quick Settings edit menu</string>
+    <string name="home_tile_manual_guide_title">How to pin the Tile</string>
+    <string name="home_tile_manual_guide_body">Swipe down twice from the top of your screen, tap the Edit (pencil) icon, then drag \"QuickScan\" into your active Quick Settings tiles.</string>
+    <string name="home_refresh_tile">Refresh Tile State</string>
+    <string name="home_tile_refreshed">Tile state synced with system</string>
+    <string name="home_status_title">System Readiness</string>
+    <string name="home_status_camera">Camera Permission</string>
+    <string name="home_status_granted">Ready</string>
+    <string name="home_status_missing">Needed</string>
+    <string name="home_status_lock_screen">Lock Screen Mode</string>
+    <string name="home_status_enabled">Enabled</string>
+    <string name="home_status_disabled">Unlock First</string>
+    <string name="home_status_grant_action">Grant</string>
+    <string name="home_total_scans">Total Scans</string>
+    <string name="home_last_scan">Latest Scan</string>
+    <string name="home_no_scans_yet">No scans recorded yet</string>
+    <string name="home_view_all">View All</string>
+    <string name="home_offline_badge">100% Offline • Zero Ads</string>
+    <string name="home_tile_stability_title">Always Available Tile</string>
+    <string name="home_tile_stability_body">Powered by an independent TileService with automatic state sync so your shortcut remains registered across reboots and updates.</string>
+
+    <!-- Scanner Screen -->
+    <string name="scanner_title">QuickScan</string>
+    <string name="scanner_close">Close</string>
+    <string name="scanner_flash_on">Flash On</string>
+    <string name="scanner_flash_off">Flash Off</string>
+    <string name="scanner_gallery">Gallery</string>
+    <string name="scanner_hint">Align QR code or barcode inside the frame</string>
+    <string name="scanner_hint_locked">Lock Screen Mode • Unlock required for external actions</string>
+    <string name="scanner_permission_title">Camera Access Required</string>
+    <string name="scanner_permission_body">QuickScan needs camera permission to scan QR codes and barcodes locally on your device. No data leaves your phone.</string>
+    <string name="scanner_permission_grant">Allow Camera</string>
+    <string name="scanner_permission_settings">Open Settings</string>
+    <string name="scanner_no_code_found">No QR code or barcode found in this image</string>
+    <string name="scanner_image_error">Could not read the selected image</string>
+    <string name="scanner_scanning_image">Scanning image…</string>
+    <string name="scanner_camera_unavailable">Camera unavailable on this device. You can still scan images from the gallery.</string>
+
+    <!-- Result Sheet -->
+    <string name="result_title">Scan Result</string>
+    <string name="result_source_camera">Camera</string>
+    <string name="result_source_gallery">Gallery</string>
+    <string name="result_action_open">Open Link</string>
+    <string name="result_action_copy">Copy</string>
+    <string name="result_action_share">Share</string>
+    <string name="result_action_save">Save</string>
+    <string name="result_action_saved">Saved</string>
+    <string name="result_scan_again">Scan Again</string>
+    <string name="result_copied">Copied to clipboard</string>
+    <string name="result_saved_toast">Saved to local history</string>
+    <string name="result_open_error">No app available to open this content</string>
+    <string name="result_locked_banner_title">Device is Locked</string>
+    <string name="result_locked_banner_body">Your scan result is safely kept. Unlock your device to complete opening links, copying, sharing, or saving.</string>
+    <string name="result_unlock_button">Unlock to Continue</string>
+    <string name="result_unlock_cancelled">Unlock cancelled — scan result kept safely</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Scan History</string>
+    <string name="history_search_hint">Search scanned text or links…</string>
+    <string name="history_clear_all">Clear All</string>
+    <string name="history_clear_confirm_title">Clear all scan history?</string>
+    <string name="history_clear_confirm_body">This will permanently remove all saved offline scans from this device.</string>
+    <string name="history_cancel">Cancel</string>
+    <string name="history_confirm">Clear</string>
+    <string name="history_empty_title">No Scans Yet</string>
+    <string name="history_empty_body">Codes you scan from the Quick Settings Tile or camera will appear here offline.</string>
+    <string name="history_no_matches_title">No Matching Scans</string>
+    <string name="history_no_matches_body">Try another search query or switch the filter.</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_url">Links</string>
+    <string name="history_filter_code">Barcodes</string>
+    <string name="history_filter_text">Text</string>
+    <string name="history_delete_item">Delete</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_scanner">Scanner Behavior</string>
+    <string name="settings_lock_screen">Run Over Lock Screen</string>
+    <string name="settings_lock_screen_desc">Launch scanner immediately from Quick Settings while locked; ask to unlock before sensitive actions</string>
+    <string name="settings_sound">Sound Feedback</string>
+    <string name="settings_sound_desc">Play a subtle beep when a code is detected</string>
+    <string name="settings_vibration">Vibration Feedback</string>
+    <string name="settings_vibration_desc">Trigger a short haptic pulse on detection</string>
+    <string name="settings_auto_save">Auto-Save Scans</string>
+    <string name="settings_auto_save_desc">Automatically add camera &amp; gallery scans to local history (when unlocked)</string>
+
+    <string name="settings_section_appearance">Appearance &amp; Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_lang_system">System</string>
+    <string name="settings_lang_ar">العربية</string>
+    <string name="settings_lang_en">English</string>
+
+    <string name="settings_section_privacy">Privacy &amp; About</string>
+    <string name="settings_privacy_title">Private &amp; Local Only</string>
+    <string name="settings_privacy_body">All scanning uses bundled on-device ML Kit. History is stored exclusively on your phone. No internet permission, no ads, no trackers, no subscriptions.</string>
+    <string name="settings_version_label">Version 1.0</string>
+
+    <!-- MIUI 14 & System Permissions -->
+    <string name="settings_section_miui">MIUI / Lock Screen &amp; Background</string>
+    <string name="miui_detected_hint">Xiaomi / MIUI detected: enable \"Show on Lock screen\" and \"Autostart\" for instant launching.</string>
+    <string name="miui_other_permissions">Other Permissions / Lock Screen</string>
+    <string name="miui_other_permissions_desc">Enable \"Show on Lock screen\" and background pop-ups</string>
+    <string name="miui_autostart">Autostart &amp; Background</string>
+    <string name="miui_autostart_desc">Keep the Quick Settings Tile registered by the system</string>
+    <string name="miui_battery">Battery Optimization</string>
+    <string name="miui_battery_desc">Set to \"No restrictions\" to avoid delayed tile launches</string>
+    <string name="miui_notifications">Notifications</string>
+    <string name="miui_notifications_desc">Open system notification settings for this app</string>
+    <string name="miui_app_details">App Details (System Settings)</string>
+    <string name="miui_app_details_desc">Manage camera permission and default app info</string>
+    <string name="miui_settings_unavailable">Could not open system settings on this device</string>
+    <string name="home_miui_setup_button">Lock Screen &amp; MIUI Permissions</string>
+    <string name="miui_screen_title">MIUI &amp; Lock Screen Setup</string>
+    <string name="miui_screen_subtitle">Keep the Quick Settings Tile pinned and launch smoothly over the lock screen on Android 12 &amp; MIUI 14.</string>
+    <string name="miui_device_standard_hint">Standard Android device detected: shortcuts automatically fall back to system App Details settings.</string>
+    <string name="miui_step_camera">1. Camera Permission</string>
+    <string name="miui_step_lock_mode">2. Allow Lock Screen Scanning</string>
+    <string name="miui_back">Back</string>
+
+    <!-- Navigation & History Badges -->
+    <string name="nav_create">Create</string>
+    <string name="home_create_qr">Create QR</string>
+    <string name="history_filter_created">Created</string>
+    <string name="history_badge_created">Created</string>
+    <string name="history_badge_scanned">Scanned</string>
+
+    <!-- QR Generator Screen -->
+    <string name="qr_screen_title">Create QR Code</string>
+    <string name="qr_screen_subtitle">Generate 14 QR types offline with high-res export</string>
+    <string name="qr_type_text">Text</string>
+    <string name="qr_type_url">URL</string>
+    <string name="qr_type_wifi">Wi-Fi</string>
+    <string name="qr_type_whatsapp">WhatsApp</string>
+    <string name="qr_type_phone">Phone</string>
+    <string name="qr_type_sms">SMS</string>
+    <string name="qr_type_email">Email</string>
+    <string name="qr_type_vcard">vCard</string>
+    <string name="qr_type_geo">Location</string>
+    <string name="qr_type_event">Event</string>
+    <string name="qr_type_telegram">Telegram</string>
+    <string name="qr_type_youtube">YouTube</string>
+    <string name="qr_type_instagram">Instagram</string>
+    <string name="qr_type_linkedin">LinkedIn</string>
+
+    <string name="qr_field_text">Plain text</string>
+    <string name="qr_field_url">Website URL (https://...)</string>
+    <string name="qr_field_phone">Phone number (with country code)</string>
+    <string name="qr_field_sms_msg">SMS message (optional)</string>
+    <string name="qr_field_email">Email address</string>
+    <string name="qr_field_email_subject">Subject (optional)</string>
+    <string name="qr_field_email_body">Message body (optional)</string>
+    <string name="qr_field_wifi_ssid">Network name (SSID)</string>
+    <string name="qr_field_wifi_password">Password</string>
+    <string name="qr_field_wifi_hidden">Hidden network</string>
+    <string name="qr_wifi_wpa">WPA/WPA2</string>
+    <string name="qr_wifi_wep">WEP</string>
+    <string name="qr_wifi_open">Open</string>
+    <string name="qr_field_wa_phone">WhatsApp number (e.g. 201001234567)</string>
+    <string name="qr_field_wa_msg">Prefilled message (optional)</string>
+    <string name="qr_field_vcard_name">Full name</string>
+    <string name="qr_field_vcard_phone">Phone number</string>
+    <string name="qr_field_vcard_email">Email (optional)</string>
+    <string name="qr_field_vcard_company">Company / Organization (optional)</string>
+    <string name="qr_field_geo_lat">Latitude (-90 to 90)</string>
+    <string name="qr_field_geo_lng">Longitude (-180 to 180)</string>
+    <string name="qr_field_event_title">Event title</string>
+    <string name="qr_field_event_start">Start (YYYY-MM-DD HH:MM)</string>
+    <string name="qr_field_event_end">End (YYYY-MM-DD HH:MM, optional)</string>
+    <string name="qr_field_event_location">Location (optional)</string>
+    <string name="qr_field_event_notes">Notes (optional)</string>
+    <string name="qr_field_social">Username or full link</string>
+
+    <string name="qr_hint_enter_fields">Fill in the required fields to preview your QR code.</string>
+    <string name="qr_err_invalid_url">Please enter a valid web URL.</string>
+    <string name="qr_err_invalid_phone">Please enter a valid phone number.</string>
+    <string name="qr_err_invalid_email">Please enter a valid email address.</string>
+    <string name="qr_err_wifi_password_required">Password is required for WPA/WEP networks.</string>
+    <string name="qr_err_invalid_whatsapp">Enter a valid international WhatsApp number (7–15 digits).</string>
+    <string name="qr_err_vcard_name_required">Full name is required for a vCard.</string>
+    <string name="qr_err_invalid_geo">Latitude must be -90..90 and longitude -180..180.</string>
+    <string name="qr_err_invalid_event_date">Use format YYYY-MM-DD HH:MM or YYYY-MM-DD.</string>
+    <string name="qr_err_invalid_handle">Please enter a valid username or URL.</string>
+
+    <string name="qr_preview_payload">Encoded Payload</string>
+    <string name="qr_customize_title">Customize QR</string>
+    <string name="qr_ecc_label">Error Correction (ECC)</string>
+    <string name="qr_ecc_auto_logo">Auto-upgraded to H (30%) for logo readability</string>
+    <string name="qr_size_label">Output Size</string>
+    <string name="qr_margin_label">Quiet Zone Margin</string>
+    <string name="qr_color_label">Colors</string>
+    <string name="qr_color_classic">Classic</string>
+    <string name="qr_color_emerald">Emerald</string>
+    <string name="qr_color_navy">Navy</string>
+    <string name="qr_color_crimson">Crimson</string>
+    <string name="qr_color_dark">Inverted</string>
+    <string name="qr_color_mint_dark">Mint Dark</string>
+    <string name="qr_low_contrast_warn">Low contrast — some scanners may struggle to read this.</string>
+    <string name="qr_logo_add">Add Center Logo</string>
+    <string name="qr_logo_remove">Remove Logo</string>
+
+    <string name="qr_action_save_gallery">Save PNG</string>
+    <string name="qr_action_share">Share</string>
+    <string name="qr_action_save_history">Save to History</string>
+    <string name="qr_action_saved_history">Saved</string>
+    <string name="qr_saved_gallery_ok">QR PNG saved to Pictures/QrCraft</string>
+    <string name="qr_saved_gallery_fail">Could not save image to gallery</string>
+    <string name="qr_share_fail">Could not share QR image</string>
+    <string name="qr_share_title">Share QR Code</string>
+    <string name="qr_logo_load_fail">Could not load selected logo image</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Qr Craft",
+  "description": "Fast offline QR and barcode scanner with a persistent Quick Settings Tile and direct lock-screen launch support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,152 @@
+name: Build Qr Craft APKs
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Build Debug & Release APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Verify Gradle Wrapper configuration
+        run: |
+          if [ ! -f gradle/wrapper/gradle-wrapper.properties ]; then
+            echo "::error::Missing gradle/wrapper/gradle-wrapper.properties"
+            exit 1
+          fi
+          cat gradle/wrapper/gradle-wrapper.properties
+          if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            chmod +x gradlew
+            echo "GRADLE_CMD=./gradlew" >> "$GITHUB_ENV"
+            echo "USE_WRAPPER=true" >> "$GITHUB_ENV"
+            echo "::notice::Using repository Gradle wrapper (./gradlew)"
+          else
+            echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
+            echo "USE_WRAPPER=false" >> "$GITHUB_ENV"
+            echo "::warning::gradlew or gradle-wrapper.jar not found; falling back to setup-gradle 9.3.1"
+          fi
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK (reuse preinstalled cmdline-tools)
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle (with safe cache)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.USE_WRAPPER == 'true' && 'wrapper' || '9.3.1' }}
+          cache-disabled: false
+          cache-read-only: false
+
+      - name: Ensure debug keystore exists
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Prepare release signing keystore (GitHub Secrets optional)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          KEYSTORE_FILE="${{ github.workspace }}/my-upload-key.jks"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+            TARGET_ALIAS="${KEY_ALIAS:-upload}"
+            # Align alias with app/build.gradle.kts signingConfigs.release (keyAlias = "upload")
+            if [ "$TARGET_ALIAS" != "upload" ]; then
+              keytool -changealias \
+                -keystore "$KEYSTORE_FILE" \
+                -storepass "$STORE_PASSWORD" \
+                -alias "$TARGET_ALIAS" \
+                -keypass "$KEY_PASSWORD" \
+                -destalias upload
+            fi
+            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "::notice::Release APK will be signed using repository GitHub Secrets."
+          else
+            TEMP_PASS="qrcraft-temp-pass"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$TEMP_PASS" \
+              -alias upload \
+              -keypass "$TEMP_PASS" \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -dname "CN=Qr Craft,OU=Dev,O=bymusta,C=US"
+            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
+            echo "::warning::Release secrets not configured; using a temporary signing key so the build succeeds."
+          fi
+
+      - name: Build Debug & Release APKs
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! $GRADLE_CMD assembleDebug assembleRelease --no-daemon --stacktrace 2>&1 | tee build-all.log; then
+            echo "::error::Gradle build failed. Tail of build-all.log:"
+            tail -n 100 build-all.log
+            exit 1
+          fi
+
+      - name: Verify APK outputs exist and are non-empty
+        shell: bash
+        run: |
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+          RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
+
+          if [ ! -s "$DEBUG_APK" ]; then
+            echo "::error::Debug APK missing or empty at $DEBUG_APK"
+            exit 1
+          fi
+          if [ ! -s "$RELEASE_APK" ]; then
+            echo "::error::Release APK missing or empty at $RELEASE_APK"
+            exit 1
+          fi
+          echo "Verified generated APKs:"
+          ls -lh "$DEBUG_APK" "$RELEASE_APK"
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Qr-Craft-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Qr-Craft-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload Build Logs on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Qr-Craft-build-logs
+          path: build-all.log
+          if-no-files-found: ignore

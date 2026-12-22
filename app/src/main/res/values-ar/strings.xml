@@ -1,0 +1,235 @@
+<resources>
+    <string name="app_name">Qr Craft</string>
+    <string name="tile_label">مسح سريع</string>
+    <string name="tile_subtitle_ready">اضغط لمسح رمز QR</string>
+    <string name="tile_subtitle_permission">اسمح بالكاميرا</string>
+    <string name="tile_subtitle_locked">جاهز من شاشة القفل</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الاختصار</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Qr Craft</string>
+    <string name="home_subtitle">ماسح سريع لرموز QR والباركود دون إنترنت</string>
+    <string name="home_scan_now">امسح الآن</string>
+    <string name="home_scan_now_desc">فتح الكاميرا أو المعرض فوراً</string>
+    <string name="home_add_tile">إضافة إلى الإعدادات السريعة</string>
+    <string name="home_add_tile_desc">تثبيت اختصار الماسح لضمان عدم اختفائه</string>
+    <string name="home_tile_added">تمت إضافة الاختصار إلى لوحة الإعدادات السريعة</string>
+    <string name="home_tile_already_added">الاختصار موجود بالفعل في لوحة الإعدادات السريعة</string>
+    <string name="home_tile_request_dismissed">أضف الاختصار يدوياً من زر تعديل لوحة الإعدادات السريعة</string>
+    <string name="home_tile_manual_guide_title">طريقة تثبيت الاختصار</string>
+    <string name="home_tile_manual_guide_body">اسحب الشريط العلوي مرتين، ثم اضغط على أيقونة التعديل (القلم)، واسحب اختصار \"مسح سريع\" إلى قائمة الاختصارات النشطة.</string>
+    <string name="home_refresh_tile">تحديث حالة الاختصار</string>
+    <string name="home_tile_refreshed">تمت مزامنة حالة الاختصار مع النظام</string>
+    <string name="home_status_title">جاهزية النظام</string>
+    <string name="home_status_camera">صلاحية الكاميرا</string>
+    <string name="home_status_granted">جاهز</string>
+    <string name="home_status_missing">مطلوبة</string>
+    <string name="home_status_lock_screen">العمل فوق شاشة القفل</string>
+    <string name="home_status_enabled">مفعّل</string>
+    <string name="home_status_disabled">فك القفل أولاً</string>
+    <string name="home_status_grant_action">سماح</string>
+    <string name="home_total_scans">إجمالي المسح</string>
+    <string name="home_last_scan">آخر عملية مسح</string>
+    <string name="home_no_scans_yet">لا توجد عمليات مسح بعد</string>
+    <string name="home_view_all">عرض الكل</string>
+    <string name="home_offline_badge">100% محلي • بلا إعلانات</string>
+    <string name="home_tile_stability_title">اختصار مستقل ومستقر</string>
+    <string name="home_tile_stability_body">يعتمد التطبيق على خدمة TileService مستقلة مع تحديث تلقائي للحالة لضمان بقاء الاختصار مسجلاً لدى النظام.</string>
+
+    <!-- Scanner Screen -->
+    <string name="scanner_title">مسح سريع</string>
+    <string name="scanner_close">إغلاق</string>
+    <string name="scanner_flash_on">إيقاف الفلاش</string>
+    <string name="scanner_flash_off">تشغيل الفلاش</string>
+    <string name="scanner_gallery">المعرض</string>
+    <string name="scanner_hint">ضع رمز QR أو الباركود داخل الإطار</string>
+    <string name="scanner_hint_locked">وضع شاشة القفل • يُطلب فك القفل للإجراءات الحساسة</string>
+    <string name="scanner_permission_title">يلزم إذن الكاميرا</string>
+    <string name="scanner_permission_body">يحتاج التطبيق لصلاحية الكاميرا لمسح الرموز محلياً على جهازك دون إرسال أي بيانات للخارج.</string>
+    <string name="scanner_permission_grant">السماح بالكاميرا</string>
+    <string name="scanner_permission_settings">فتح الإعدادات</string>
+    <string name="scanner_no_code_found">لم يتم العثور على رمز QR أو باركود في الصورة</string>
+    <string name="scanner_image_error">تعذّر قراءة الصورة المحددة</string>
+    <string name="scanner_scanning_image">جارٍ فحص الصورة…</string>
+    <string name="scanner_camera_unavailable">الكاميرا غير متوفرة حالياً، يمكنك اختيار صورة من المعرض.</string>
+
+    <!-- Result Sheet -->
+    <string name="result_title">نتيجة المسح</string>
+    <string name="result_source_camera">الكاميرا</string>
+    <string name="result_source_gallery">المعرض</string>
+    <string name="result_action_open">فتح الرابط</string>
+    <string name="result_action_copy">نسخ</string>
+    <string name="result_action_share">مشاركة</string>
+    <string name="result_action_save">حفظ</string>
+    <string name="result_action_saved">محفوظ</string>
+    <string name="result_scan_again">مسح جديد</string>
+    <string name="result_copied">تم النسخ إلى الحافظة</string>
+    <string name="result_saved_toast">تم الحفظ في السجل المحلي</string>
+    <string name="result_open_error">لا يوجد تطبيق مناسب لفتح هذا المحتوى</string>
+    <string name="result_locked_banner_title">الجهاز مقفل</string>
+    <string name="result_locked_banner_body">تم الاحتفاظ بنتيجة المسح بأمان. يرجى فك قفل الجهاز لإكمال فتح الرابط أو النسخ أو المشاركة أو الحفظ.</string>
+    <string name="result_unlock_button">فك القفل والمتابعة</string>
+    <string name="result_unlock_cancelled">تم إلغاء فك القفل — ما زالت النتيجة محفوظة مؤقتاً</string>
+
+    <!-- History Screen -->
+    <string name="history_title">سجل المسح</string>
+    <string name="history_search_hint">ابحث في النصوص أو الروابط…</string>
+    <string name="history_clear_all">مسح الكل</string>
+    <string name="history_clear_confirm_title">مسح سجل المسح بالكامل؟</string>
+    <string name="history_clear_confirm_body">سيتم حذف جميع عمليات المسح المحفوظة محلياً نهائياً من جهازك.</string>
+    <string name="history_cancel">إلغاء</string>
+    <string name="history_confirm">مسح</string>
+    <string name="history_empty_title">لا يوجد سجل بعد</string>
+    <string name="history_empty_body">ستظهر هنا جميع الرموز التي تم مسحها من الاختصار السريع أو الكاميرا.</string>
+    <string name="history_no_matches_title">لا توجد نتائج مطابقة</string>
+    <string name="history_no_matches_body">جرّب كلمة بحث أخرى أو غيّر التصنيف.</string>
+    <string name="history_filter_all">الكل</string>
+    <string name="history_filter_url">روابط</string>
+    <string name="history_filter_code">باركود</string>
+    <string name="history_filter_text">نصوص</string>
+    <string name="history_delete_item">حذف</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_scanner">سلوك الماسح</string>
+    <string name="settings_lock_screen">العمل فوق شاشة القفل</string>
+    <string name="settings_lock_screen_desc">فتح الماسح مباشرة من شاشة القفل مع طلب فك القفل قبل تنفيذ الإجراءات الحساسة</string>
+    <string name="settings_sound">صوت عند القراءة</string>
+    <string name="settings_sound_desc">تشغيل نغمة خفيفة فور قراءة الرمز</string>
+    <string name="settings_vibration">اهتزاز عند القراءة</string>
+    <string name="settings_vibration_desc">إصدار نبضة اهتزاز خفيفة عند اكتشاف الرمز</string>
+    <string name="settings_auto_save">الحفظ التلقائي في السجل</string>
+    <string name="settings_auto_save_desc">حفظ الرموز الممسوحة تلقائياً في السجل المحلي عند فتح الجهاز</string>
+
+    <string name="settings_section_appearance">المظهر واللغة</string>
+    <string name="settings_theme">السمة</string>
+    <string name="settings_theme_system">النظام</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_lang_system">النظام</string>
+    <string name="settings_lang_ar">العربية</string>
+    <string name="settings_lang_en">English</string>
+
+    <string name="settings_section_privacy">الخصوصية وحول التطبيق</string>
+    <string name="settings_privacy_title">محلي وخاص بالكامل</string>
+    <string name="settings_privacy_body">يتم المسح باستخدام ML Kit المدمج داخل الجهاز دون إنترنت. السجل محفوظ محلياً فقط. لا إعلانات، لا تتبع، ولا اشتراكات.</string>
+    <string name="settings_version_label">الإصدار 1.0</string>
+
+    <!-- MIUI 14 & System Permissions -->
+    <string name="settings_section_miui">أذونات MIUI وشاشة القفل والخلفية</string>
+    <string name="miui_detected_hint">تم اكتشاف جهاز Xiaomi / MIUI: فعّل «العرض على شاشة القفل» و«التشغيل التلقائي» للفتح الفوري.</string>
+    <string name="miui_other_permissions">أذونات أخرى / شاشة القفل</string>
+    <string name="miui_other_permissions_desc">تفعيل «العرض على شاشة القفل» والنوافذ المنبثقة بالخلفية</string>
+    <string name="miui_autostart">التشغيل التلقائي والخلفية</string>
+    <string name="miui_autostart_desc">ضمان بقاء اختصار الإعدادات السريعة مسجلاً دون إيقاف</string>
+    <string name="miui_battery">البطارية دون قيود</string>
+    <string name="miui_battery_desc">اضبطها على «بلا قيود» لتفادي تأخر فتح الماسح</string>
+    <string name="miui_notifications">إعدادات الإشعارات</string>
+    <string name="miui_notifications_desc">فتح صفحة إشعارات التطبيق في النظام</string>
+    <string name="miui_app_details">تفاصيل التطبيق (النظام)</string>
+    <string name="miui_app_details_desc">إدارة صلاحية الكاميرا ومعلومات التطبيق الأساسية</string>
+    <string name="miui_settings_unavailable">تعذّر فتح إعدادات النظام على هذا الجهاز</string>
+    <string name="home_miui_setup_button">أذونات شاشة القفل و MIUI</string>
+    <string name="miui_screen_title">إعداد MIUI وشاشة القفل</string>
+    <string name="miui_screen_subtitle">إبقاء اختصار الإعدادات السريعة ثابتاً وضمان فتح الماسح بسلاسة فوق شاشة القفل في Android 12 و MIUI 14.</string>
+    <string name="miui_device_standard_hint">تم اكتشاف نظام Android قياسي: تفتح الأزرار تلقائياً صفحات تفاصيل التطبيق في النظام.</string>
+    <string name="miui_step_camera">١. صلاحية الكاميرا</string>
+    <string name="miui_step_lock_mode">٢. السماح بالمسح فوق شاشة القفل</string>
+    <string name="miui_back">رجوع</string>
+
+    <!-- Navigation & History Badges -->
+    <string name="nav_create">إنشاء</string>
+    <string name="home_create_qr">إنشاء QR</string>
+    <string name="history_filter_created">مُنشأة</string>
+    <string name="history_badge_created">تم الإنشاء</string>
+    <string name="history_badge_scanned">تم المسح</string>
+
+    <!-- QR Generator Screen -->
+    <string name="qr_screen_title">إنشاء رمز QR</string>
+    <string name="qr_screen_subtitle">توليد 14 نوعاً من رموز QR محلياً بدقة عالية</string>
+    <string name="qr_type_text">نص</string>
+    <string name="qr_type_url">رابط</string>
+    <string name="qr_type_wifi">Wi-Fi</string>
+    <string name="qr_type_whatsapp">واتساب</string>
+    <string name="qr_type_phone">هاتف</string>
+    <string name="qr_type_sms">SMS</string>
+    <string name="qr_type_email">بريد</string>
+    <string name="qr_type_vcard">جهة اتصال</string>
+    <string name="qr_type_geo">موقع</string>
+    <string name="qr_type_event">حدث</string>
+    <string name="qr_type_telegram">تليجرام</string>
+    <string name="qr_type_youtube">يوتيوب</string>
+    <string name="qr_type_instagram">إنستغرام</string>
+    <string name="qr_type_linkedin">لينكدإن</string>
+
+    <string name="qr_field_text">نص حر</string>
+    <string name="qr_field_url">رابط الموقع (https://...)</string>
+    <string name="qr_field_phone">رقم الهاتف (مع رمز الدولة)</string>
+    <string name="qr_field_sms_msg">نص الرسالة (اختياري)</string>
+    <string name="qr_field_email">البريد الإلكتروني</string>
+    <string name="qr_field_email_subject">الموضوع (اختياري)</string>
+    <string name="qr_field_email_body">نص الرسالة (اختياري)</string>
+    <string name="qr_field_wifi_ssid">اسم الشبكة (SSID)</string>
+    <string name="qr_field_wifi_password">كلمة المرور</string>
+    <string name="qr_field_wifi_hidden">شبكة مخفية</string>
+    <string name="qr_wifi_wpa">WPA/WPA2</string>
+    <string name="qr_wifi_wep">WEP</string>
+    <string name="qr_wifi_open">مفتوحة</string>
+    <string name="qr_field_wa_phone">رقم واتساب (مثال: 201001234567)</string>
+    <string name="qr_field_wa_msg">رسالة مسبقة (اختياري)</string>
+    <string name="qr_field_vcard_name">الاسم الكامل</string>
+    <string name="qr_field_vcard_phone">رقم الهاتف</string>
+    <string name="qr_field_vcard_email">البريد الإلكتروني (اختياري)</string>
+    <string name="qr_field_vcard_company">الشركة / الجهة (اختياري)</string>
+    <string name="qr_field_geo_lat">خط العرض (-90 إلى 90)</string>
+    <string name="qr_field_geo_lng">خط الطول (-180 إلى 180)</string>
+    <string name="qr_field_event_title">عنوان الحدث</string>
+    <string name="qr_field_event_start">البداية (YYYY-MM-DD HH:MM)</string>
+    <string name="qr_field_event_end">النهاية (YYYY-MM-DD HH:MM، اختياري)</string>
+    <string name="qr_field_event_location">الموقع (اختياري)</string>
+    <string name="qr_field_event_notes">ملاحظات (اختياري)</string>
+    <string name="qr_field_social">اسم المستخدم أو الرابط الكامل</string>
+
+    <string name="qr_hint_enter_fields">املأ الحقول المطلوبة لمعاينة رمز QR.</string>
+    <string name="qr_err_invalid_url">يرجى إدخال رابط ويب صحيح.</string>
+    <string name="qr_err_invalid_phone">يرجى إدخال رقم هاتف صحيح.</string>
+    <string name="qr_err_invalid_email">يرجى إدخال بريد إلكتروني صحيح.</string>
+    <string name="qr_err_wifi_password_required">كلمة المرور مطلوبة لشبكات WPA/WEP.</string>
+    <string name="qr_err_invalid_whatsapp">أدخل رقم واتساب دولي صحيح (7 إلى 15 رقماً).</string>
+    <string name="qr_err_vcard_name_required">الاسم الكامل مطلوب لبطاقة الاتصال.</string>
+    <string name="qr_err_invalid_geo">خط العرض بين -90..90 وخط الطول بين -180..180.</string>
+    <string name="qr_err_invalid_event_date">استخدم الصيغة YYYY-MM-DD HH:MM أو YYYY-MM-DD.</string>
+    <string name="qr_err_invalid_handle">يرجى إدخال اسم مستخدم أو رابط صحيح.</string>
+
+    <string name="qr_preview_payload">النص المشفّر النهائي</string>
+    <string name="qr_customize_title">تخصيص الرمز</string>
+    <string name="qr_ecc_label">مستوى تصحيح الأخطاء (ECC)</string>
+    <string name="qr_ecc_auto_logo">تمت الترقية تلقائياً إلى H (30%) لضمان قراءة الرمز مع الشعار</string>
+    <string name="qr_size_label">حجم الصورة</string>
+    <string name="qr_margin_label">الهامش الأبيض (Quiet Zone)</string>
+    <string name="qr_color_label">الألوان</string>
+    <string name="qr_color_classic">كلاسيكي</string>
+    <string name="qr_color_emerald">زمردي</string>
+    <string name="qr_color_navy">كحلي</string>
+    <string name="qr_color_crimson">قرمزي</string>
+    <string name="qr_color_dark">داكن معكوس</string>
+    <string name="qr_color_mint_dark">نعناعي داكن</string>
+    <string name="qr_low_contrast_warn">التباين منخفض — قد تواجه بعض الماسحات صعوبة في القراءة.</string>
+    <string name="qr_logo_add">إضافة شعار وسطي</string>
+    <string name="qr_logo_remove">إزالة الشعار</string>
+
+    <string name="qr_action_save_gallery">حفظ PNG</string>
+    <string name="qr_action_share">مشاركة</string>
+    <string name="qr_action_save_history">حفظ بالسجل</string>
+    <string name="qr_action_saved_history">محفوظ</string>
+    <string name="qr_saved_gallery_ok">تم حفظ الصورة في Pictures/QrCraft</string>
+    <string name="qr_saved_gallery_fail">تعذّر حفظ الصورة في المعرض</string>
+    <string name="qr_share_fail">تعذّرت مشاركة صورة QR</string>
+    <string name="qr_share_title">مشاركة رمز QR</string>
+    <string name="qr_logo_load_fail">تعذّر تحميل صورة الشعار</string>
+</resources>
