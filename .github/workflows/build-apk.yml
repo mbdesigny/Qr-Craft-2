@@ -1,15 +1,29 @@
-name: Build Qr Craft APKs
+name: Build & Release Qr Craft APKs
 
 on:
   push:
-    branches: [ main, master ]
+    tags:
+      - "v*"
+    branches:
+      - main
+      - master
   pull_request:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
   workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag name (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
-  build-apk:
-    name: Build Debug & Release APKs
+  build-and-release:
+    name: Build, Sign & Release APKs
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -17,7 +31,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      - name: Resolve release tag metadata
+        id: release_meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag_name }}"
+            SHOULD_RELEASE="true"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            SHOULD_RELEASE="true"
+          else
+            TAG=""
+            SHOULD_RELEASE="false"
+          fi
+          echo "tag_name=$TAG" >> "$GITHUB_OUTPUT"
+          echo "should_release=$SHOULD_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "Resolved tag='$TAG', should_release='$SHOULD_RELEASE'"
+
       - name: Verify Gradle Wrapper configuration
+        shell: bash
         run: |
           if [ ! -f gradle/wrapper/gradle-wrapper.properties ]; then
             echo "::error::Missing gradle/wrapper/gradle-wrapper.properties"
@@ -52,6 +85,7 @@ jobs:
           cache-read-only: false
 
       - name: Ensure debug keystore exists
+        shell: bash
         run: |
           if [ ! -f debug.keystore ]; then
             keytool -genkeypair -v \
@@ -63,16 +97,19 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Prepare release signing keystore (GitHub Secrets optional)
+      - name: Prepare release signing keystore (GitHub Secrets)
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          KEYSTORE_FILE="${{ github.workspace }}/my-upload-key.jks"
+          KEYSTORE_FILE="${RUNNER_TEMP}/my-upload-key.jks"
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+            # Strip whitespace/newlines safely before base64 decoding
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_FILE"
+            chmod 600 "$KEYSTORE_FILE"
             TARGET_ALIAS="${KEY_ALIAS:-upload}"
             # Align alias with app/build.gradle.kts signingConfigs.release (keyAlias = "upload")
             if [ "$TARGET_ALIAS" != "upload" ]; then
@@ -96,57 +133,95 @@ jobs:
               -keypass "$TEMP_PASS" \
               -keyalg RSA -keysize 2048 -validity 3650 \
               -dname "CN=Qr Craft,OU=Dev,O=bymusta,C=US"
+            chmod 600 "$KEYSTORE_FILE"
             echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
             echo "::warning::Release secrets not configured; using a temporary signing key so the build succeeds."
           fi
 
-      - name: Build Debug & Release APKs
+      - name: Build Debug APK
         shell: bash
         run: |
           set -o pipefail
-          if ! $GRADLE_CMD assembleDebug assembleRelease --no-daemon --stacktrace 2>&1 | tee build-all.log; then
-            echo "::error::Gradle build failed. Tail of build-all.log:"
-            tail -n 100 build-all.log
+          if ! $GRADLE_CMD assembleDebug --no-daemon --stacktrace 2>&1 | tee build-debug.log; then
+            echo "::error::assembleDebug failed. Tail of build-debug.log:"
+            tail -n 100 build-debug.log
             exit 1
           fi
 
-      - name: Verify APK outputs exist and are non-empty
+      - name: Build Release APK
         shell: bash
         run: |
-          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
-          RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
+          set -o pipefail
+          if ! $GRADLE_CMD assembleRelease --no-daemon --stacktrace 2>&1 | tee build-release.log; then
+            echo "::error::assembleRelease failed. Tail of build-release.log:"
+            tail -n 100 build-release.log
+            exit 1
+          fi
 
-          if [ ! -s "$DEBUG_APK" ]; then
-            echo "::error::Debug APK missing or empty at $DEBUG_APK"
+      - name: Delete temporary release keystore
+        if: always()
+        shell: bash
+        run: |
+          rm -f "${RUNNER_TEMP}/my-upload-key.jks" "${{ github.workspace }}/my-upload-key.jks"
+          echo "Cleaned up temporary keystore files."
+
+      - name: Verify and rename APK outputs
+        shell: bash
+        run: |
+          RAW_DEBUG="app/build/outputs/apk/debug/app-debug.apk"
+          RAW_RELEASE="app/build/outputs/apk/release/app-release.apk"
+
+          if [ ! -s "$RAW_DEBUG" ]; then
+            echo "::error::Debug APK missing or empty at $RAW_DEBUG"
             exit 1
           fi
-          if [ ! -s "$RELEASE_APK" ]; then
-            echo "::error::Release APK missing or empty at $RELEASE_APK"
+          if [ ! -s "$RAW_RELEASE" ]; then
+            echo "::error::Release APK missing or empty at $RAW_RELEASE"
             exit 1
           fi
-          echo "Verified generated APKs:"
-          ls -lh "$DEBUG_APK" "$RELEASE_APK"
+
+          mkdir -p release-assets
+          cp "$RAW_DEBUG" "release-assets/Qr-Craft-debug.apk"
+          cp "$RAW_RELEASE" "release-assets/Qr-Craft-release.apk"
+
+          echo "Verified and renamed APKs:"
+          ls -lh release-assets/Qr-Craft-debug.apk release-assets/Qr-Craft-release.apk
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Qr-Craft-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: release-assets/Qr-Craft-debug.apk
           if-no-files-found: error
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Qr-Craft-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: release-assets/Qr-Craft-release.apk
           if-no-files-found: error
+
+      - name: Publish APKs to GitHub Releases
+        if: steps.release_meta.outputs.should_release == 'true'
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag_name }}
+          name: Qr Craft ${{ steps.release_meta.outputs.tag_name }}
+          generate_release_notes: true
+          files: |
+            release-assets/Qr-Craft-debug.apk
+            release-assets/Qr-Craft-release.apk
 
       - name: Upload Build Logs on Failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: Qr-Craft-build-logs
-          path: build-all.log
+          path: |
+            build-debug.log
+            build-release.log
           if-no-files-found: ignore
