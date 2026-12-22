@@ -332,6 +332,15 @@ private fun HistoryItemCard(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    if (isCreated && item.styleSummary.isNotBlank()) {
+                        Text(
+                            text = item.styleSummary,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
 

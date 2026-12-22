@@ -1,14 +1,12 @@
 package com.example.qr
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,17 +24,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.SaveAs
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -49,19 +45,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -74,7 +72,6 @@ import com.example.util.ScanActionHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
 @Composable
 fun CreateQrScreen(
@@ -84,32 +81,80 @@ fun CreateQrScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var isExporting by remember { mutableStateOf(false) }
 
+    // OpenDocument launcher for SVG / PNG / JPG logo selection (zero storage permissions)
     val logoPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
-                val decoded = withContext(Dispatchers.IO) {
-                    QrGenerator.decodeLogoFromUri(context, uri, maxDimPx = 256)
+                val result = withContext(Dispatchers.IO) {
+                    QrLogoAssets.loadFromUri(context, uri)
                 }
-                if (decoded != null) {
-                    viewModel.setLogoBitmap(decoded)
-                } else {
-                    Toast.makeText(context, R.string.qr_logo_load_fail, Toast.LENGTH_SHORT).show()
+                when (result) {
+                    is LogoLoadResult.Success -> viewModel.setLogo(result.source)
+                    is LogoLoadResult.Error -> {
+                        Toast.makeText(context, result.messageRes, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
     }
 
-    val effectiveEcc = remember(state.style.eccLevel, state.logoBitmap) {
-        QrGenerator.effectiveEcc(state.style.eccLevel, state.logoBitmap != null)
+    // Helper for SAF "Save As" callback
+    fun writeToChosenUri(uri: Uri?, format: QrExportFormat) {
+        if (uri == null) return
+        scope.launch {
+            isExporting = true
+            val ok = try {
+                if (format == QrExportFormat.SVG) {
+                    val svg = viewModel.buildExportSvg()
+                    if (svg != null) {
+                        withContext(Dispatchers.IO) {
+                            QrExportHelper.writePayloadToUri(context, uri, format, svgContent = svg)
+                        }
+                    } else false
+                } else {
+                    val bmp = viewModel.buildExportBitmap(format)
+                    if (bmp != null) {
+                        withContext(Dispatchers.IO) {
+                            QrExportHelper.writePayloadToUri(context, uri, format, bitmap = bmp)
+                        }
+                    } else false
+                }
+            } finally {
+                isExporting = false
+            }
+            Toast.makeText(
+                context,
+                if (ok) R.string.qr_saved_as_ok else R.string.qr_saved_as_fail,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
-    val contrast = remember(state.style.colorPreset) {
-        QrGenerator.contrastRatio(
-            state.style.colorPreset.foregroundArgb,
-            state.style.colorPreset.backgroundArgb
-        )
+
+    // Typed CreateDocument launchers so each format advertises the exact MIME type
+    val saveAsPngLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(QrExportFormat.PNG.mimeType)
+    ) { uri -> writeToChosenUri(uri, QrExportFormat.PNG) }
+
+    val saveAsJpgLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(QrExportFormat.JPG.mimeType)
+    ) { uri -> writeToChosenUri(uri, QrExportFormat.JPG) }
+
+    val saveAsSvgLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(QrExportFormat.SVG.mimeType)
+    ) { uri -> writeToChosenUri(uri, QrExportFormat.SVG) }
+
+    val contrast = remember(
+        state.style.foregroundArgb,
+        state.style.secondaryForegroundArgb,
+        state.style.gradientMode,
+        state.style.backgroundArgb,
+        state.style.transparentBackground
+    ) {
+        QrCustomRenderer.contrastRatio(state.style)
     }
 
     Box(
@@ -183,7 +228,6 @@ fun CreateQrScreen(
                             onFormChange = viewModel::updateForm
                         )
 
-                        // Validation hint or error
                         when (val result = state.buildResult) {
                             is QrBuildResult.Empty -> {
                                 Text(
@@ -208,6 +252,7 @@ fun CreateQrScreen(
             // Live QR preview & export actions
             item {
                 val success = state.buildResult as? QrBuildResult.Success
+                val activeFormat = state.style.exportFormat
                 Card(
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -219,20 +264,24 @@ fun CreateQrScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        // Preview box
+                        // Preview box with subtle checkerboard when transparent background is active
+                        val hasCaption = state.style.caption.isNotBlank()
                         Surface(
                             shape = RoundedCornerShape(20.dp),
-                            color = if (success != null) {
-                                state.style.colorPreset.backgroundColor
+                            color = if (success != null && !state.style.transparentBackground) {
+                                Color(state.style.backgroundArgb)
                             } else {
                                 MaterialTheme.colorScheme.surfaceVariant
                             },
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                             modifier = Modifier
-                                .fillMaxWidth(0.72f)
-                                .aspectRatio(1f)
+                                .fillMaxWidth(0.76f)
+                                .aspectRatio(if (hasCaption) 0.90f else 1f)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
+                                if (success != null && state.style.transparentBackground) {
+                                    CheckerboardBackdrop(modifier = Modifier.fillMaxSize())
+                                }
                                 val bmp = state.previewBitmap
                                 when {
                                     state.isGenerating && bmp == null -> CircularProgressIndicator()
@@ -240,6 +289,7 @@ fun CreateQrScreen(
                                         Image(
                                             bitmap = bmp.asImageBitmap(),
                                             contentDescription = stringResource(R.string.qr_screen_title),
+                                            contentScale = ContentScale.Fit,
                                             modifier = Modifier
                                                 .fillMaxSize()
                                                 .padding(8.dp)
@@ -278,22 +328,54 @@ fun CreateQrScreen(
                             }
                         }
 
-                        // Save PNG / Share / Save to History buttons
+                        // Export buttons: Quick Save (MediaStore) + Share + Save As + Save to History
                         if (success != null && state.previewBitmap != null) {
-                            val currentBitmap = state.previewBitmap!!
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Button(
+                                    enabled = !isExporting,
                                     onClick = {
                                         scope.launch {
-                                            val saved = withContext(Dispatchers.IO) {
-                                                QrGenerator.saveToGallery(context, currentBitmap, success.fileTag)
+                                            isExporting = true
+                                            val saved = try {
+                                                if (activeFormat == QrExportFormat.SVG) {
+                                                    val svg = viewModel.buildExportSvg()
+                                                    if (svg != null) {
+                                                        withContext(Dispatchers.IO) {
+                                                            QrExportHelper.saveToMediaStore(
+                                                                context = context,
+                                                                format = activeFormat,
+                                                                fileTag = success.fileTag,
+                                                                svgContent = svg
+                                                            )
+                                                        }
+                                                    } else false
+                                                } else {
+                                                    val bmp = viewModel.buildExportBitmap(activeFormat)
+                                                    if (bmp != null) {
+                                                        withContext(Dispatchers.IO) {
+                                                            QrExportHelper.saveToMediaStore(
+                                                                context = context,
+                                                                format = activeFormat,
+                                                                fileTag = success.fileTag,
+                                                                bitmap = bmp
+                                                            )
+                                                        }
+                                                    } else false
+                                                }
+                                            } finally {
+                                                isExporting = false
+                                            }
+                                            val okRes = when (activeFormat) {
+                                                QrExportFormat.PNG -> R.string.qr_saved_png_ok
+                                                QrExportFormat.JPG -> R.string.qr_saved_jpg_ok
+                                                QrExportFormat.SVG -> R.string.qr_saved_svg_ok
                                             }
                                             Toast.makeText(
                                                 context,
-                                                if (saved) R.string.qr_saved_gallery_ok else R.string.qr_saved_gallery_fail,
+                                                if (saved) okRes else R.string.qr_saved_gallery_fail,
                                                 Toast.LENGTH_SHORT
                                             ).show()
                                         }
@@ -303,15 +385,52 @@ fun CreateQrScreen(
                                         .height(48.dp)
                                         .testTag("qr_save_gallery_button")
                                 ) {
-                                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    if (isExporting) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(18.dp),
+                                            strokeWidth = 2.dp,
+                                            color = MaterialTheme.colorScheme.onPrimary
+                                        )
+                                    } else {
+                                        Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    }
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.qr_action_save_gallery), maxLines = 1)
+                                    Text(stringResource(R.string.qr_action_save_format, activeFormat.label), maxLines = 1)
                                 }
+
                                 FilledTonalButton(
+                                    enabled = !isExporting,
                                     onClick = {
                                         scope.launch {
-                                            val ok = withContext(Dispatchers.IO) {
-                                                QrGenerator.shareBitmap(context, currentBitmap, success.fileTag)
+                                            isExporting = true
+                                            val ok = try {
+                                                if (activeFormat == QrExportFormat.SVG) {
+                                                    val svg = viewModel.buildExportSvg()
+                                                    if (svg != null) {
+                                                        withContext(Dispatchers.IO) {
+                                                            QrExportHelper.shareExport(
+                                                                context = context,
+                                                                format = activeFormat,
+                                                                fileTag = success.fileTag,
+                                                                svgContent = svg
+                                                            )
+                                                        }
+                                                    } else false
+                                                } else {
+                                                    val bmp = viewModel.buildExportBitmap(activeFormat)
+                                                    if (bmp != null) {
+                                                        withContext(Dispatchers.IO) {
+                                                            QrExportHelper.shareExport(
+                                                                context = context,
+                                                                format = activeFormat,
+                                                                fileTag = success.fileTag,
+                                                                bitmap = bmp
+                                                            )
+                                                        }
+                                                    } else false
+                                                }
+                                            } finally {
+                                                isExporting = false
                                             }
                                             if (!ok) {
                                                 Toast.makeText(context, R.string.qr_share_fail, Toast.LENGTH_SHORT).show()
@@ -329,33 +448,73 @@ fun CreateQrScreen(
                                 }
                             }
 
-                            OutlinedButton(
-                                onClick = {
-                                    viewModel.saveCurrentToHistory()
-                                    Toast.makeText(context, R.string.result_saved_toast, Toast.LENGTH_SHORT).show()
-                                },
-                                enabled = !state.isSavedToHistory,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .testTag("qr_save_history_button")
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(
-                                    imageVector = if (state.isSavedToHistory) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    stringResource(
-                                        if (state.isSavedToHistory) R.string.qr_action_saved_history
-                                        else R.string.qr_action_save_history
+                                OutlinedButton(
+                                    enabled = !isExporting,
+                                    onClick = {
+                                        val suggested = QrExportHelper.suggestedFileName(success.fileTag, activeFormat)
+                                        when (activeFormat) {
+                                            QrExportFormat.PNG -> saveAsPngLauncher.launch(suggested)
+                                            QrExportFormat.JPG -> saveAsJpgLauncher.launch(suggested)
+                                            QrExportFormat.SVG -> saveAsSvgLauncher.launch(suggested)
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("qr_save_as_button")
+                                ) {
+                                    Icon(Icons.Filled.SaveAs, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(R.string.qr_action_save_as), maxLines = 1)
+                                }
+
+                                OutlinedButton(
+                                    onClick = {
+                                        viewModel.saveCurrentToHistory()
+                                        Toast.makeText(context, R.string.result_saved_toast, Toast.LENGTH_SHORT).show()
+                                    },
+                                    enabled = !state.isSavedToHistory,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("qr_save_history_button")
+                                ) {
+                                    Icon(
+                                        imageVector = if (state.isSavedToHistory) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
                                     )
-                                )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        stringResource(
+                                            if (state.isSavedToHistory) R.string.qr_action_saved_history
+                                            else R.string.qr_action_save_history
+                                        ),
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
                 }
+            }
+
+            // Full tabbed customization editor (Shapes, Colors, Frame, Logo, Export)
+            item {
+                QrStyleEditor(
+                    style = state.style,
+                    logo = state.logo,
+                    onStyleChange = viewModel::updateStyle,
+                    onSelectBuiltInIcon = { icon -> viewModel.setLogo(QrLogoSource.BuiltIn(icon)) },
+                    onUploadLogoClick = {
+                        logoPicker.launch(arrayOf("image/svg+xml", "image/png", "image/jpeg"))
+                    },
+                    onRemoveLogo = { viewModel.setLogo(QrLogoSource.None) }
+                )
             }
 
             // Encoded payload preview card
@@ -406,198 +565,27 @@ fun CreateQrScreen(
                 }
             }
 
-            // Customization card (ECC, size, margin, colors, center logo)
-            item {
-                Card(
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.qr_customize_title),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-
-                        // ECC level selector
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                text = stringResource(R.string.qr_ecc_label),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                QrEccLevel.entries.forEach { level ->
-                                    FilterChip(
-                                        selected = effectiveEcc == level,
-                                        enabled = state.logoBitmap == null || level == QrEccLevel.H,
-                                        onClick = { viewModel.updateStyle { it.copy(eccLevel = level) } },
-                                        label = { Text(level.label) }
-                                    )
-                                }
-                            }
-                            if (state.logoBitmap != null) {
-                                Text(
-                                    text = stringResource(R.string.qr_ecc_auto_logo),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-
-                        // Output size chips
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                text = stringResource(R.string.qr_size_label),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf(512, 1024).forEach { size ->
-                                    FilterChip(
-                                        selected = state.style.sizePx == size,
-                                        onClick = { viewModel.updateStyle { it.copy(sizePx = size) } },
-                                        label = { Text("${size}px") }
-                                    )
-                                }
-                            }
-                        }
-
-                        // Quiet zone margin slider
-                        Column {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.qr_margin_label),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = "${state.style.quietZoneModules}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Slider(
-                                value = state.style.quietZoneModules.toFloat(),
-                                onValueChange = { v ->
-                                    viewModel.updateStyle { it.copy(quietZoneModules = v.roundToInt()) }
-                                },
-                                valueRange = 1f..6f,
-                                steps = 4
-                            )
-                        }
-
-                        // High-contrast color presets
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                text = stringResource(R.string.qr_color_label),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                QrColorPreset.ALL.forEach { preset ->
-                                    val selected = state.style.colorPreset.id == preset.id
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .minimumInteractiveComponentSize()
-                                                .size(40.dp)
-                                                .clip(CircleShape)
-                                                .background(preset.backgroundColor)
-                                                .border(
-                                                    width = if (selected) 3.dp else 1.dp,
-                                                    color = if (selected) {
-                                                        MaterialTheme.colorScheme.primary
-                                                    } else {
-                                                        MaterialTheme.colorScheme.outline
-                                                    },
-                                                    shape = CircleShape
-                                                )
-                                                .clickable {
-                                                    viewModel.updateStyle { it.copy(colorPreset = preset) }
-                                                },
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(20.dp)
-                                                    .clip(CircleShape)
-                                                    .background(preset.foregroundColor)
-                                            )
-                                        }
-                                        Text(
-                                            text = stringResource(preset.labelRes),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (selected) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Center logo picker (Photo Picker, auto-upgrades ECC to H)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    logoPicker.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                    )
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                                    .testTag("qr_pick_logo_button")
-                            ) {
-                                Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.qr_logo_add))
-                            }
-                            if (state.logoBitmap != null) {
-                                IconButton(
-                                    onClick = { viewModel.setLogoBitmap(null) },
-                                    modifier = Modifier.testTag("qr_remove_logo_button")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Close,
-                                        contentDescription = stringResource(R.string.qr_logo_remove),
-                                        tint = Color(0xFFF87171)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             item { Spacer(modifier = Modifier.height(16.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun CheckerboardBackdrop(modifier: Modifier = Modifier) {
+    val light = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+    val dark = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+    Canvas(modifier = modifier) {
+        val cell = 12.dp.toPx()
+        val cols = (size.width / cell).toInt() + 1
+        val rows = (size.height / cell).toInt() + 1
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                drawRect(
+                    color = if ((r + c) % 2 == 0) light else dark,
+                    topLeft = Offset(c * cell, r * cell),
+                    size = Size(cell, cell)
+                )
+            }
         }
     }
 }

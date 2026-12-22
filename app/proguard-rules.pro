@@ -27,3 +27,7 @@
 -keep class com.google.zxing.BarcodeFormat { *; }
 -keep class com.google.zxing.qrcode.decoder.ErrorCorrectionLevel { *; }
 -dontwarn com.google.zxing.**
+
+# AndroidSVG (local SVG logo rendering)
+-keep class com.caverock.androidsvg.** { *; }
+-dontwarn com.caverock.androidsvg.**

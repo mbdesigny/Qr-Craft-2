@@ -232,4 +232,101 @@
     <string name="qr_share_fail">تعذّرت مشاركة صورة QR</string>
     <string name="qr_share_title">مشاركة رمز QR</string>
     <string name="qr_logo_load_fail">تعذّر تحميل صورة الشعار</string>
+    <string name="qr_logo_too_large">حجم ملف الشعار كبير جداً (الحد الأقصى 2MB لـ SVG و 12MB للصور)</string>
+    <string name="qr_logo_invalid_svg">ملف SVG غير صالح أو غير مدعوم</string>
+
+    <!-- QR Customization Tabs -->
+    <string name="qr_tab_shapes">الأشكال</string>
+    <string name="qr_tab_colors">الألوان</string>
+    <string name="qr_tab_frame">الإطار</string>
+    <string name="qr_tab_logo">الشعار</string>
+    <string name="qr_tab_export">التصدير</string>
+
+    <!-- Module, Finder, Alignment & Timing Shapes -->
+    <string name="qr_module_shape_label">شكل نقاط البيانات</string>
+    <string name="qr_shape_square">مربع</string>
+    <string name="qr_shape_circle">دائري</string>
+    <string name="qr_shape_rounded">زوايا ناعمة</string>
+    <string name="qr_shape_h_pill">أفقي متصل</string>
+    <string name="qr_shape_v_pill">رأسي متصل</string>
+    <string name="qr_shape_diamond">معيني</string>
+
+    <string name="qr_finder_frame_label">إطار العيون (الزوايا)</string>
+    <string name="qr_finder_square">مربع</string>
+    <string name="qr_finder_circle">دائري</string>
+    <string name="qr_finder_rounded">زوايا دائرية</string>
+    <string name="qr_finder_leaf">ورقة / قطري</string>
+
+    <string name="qr_finder_pupil_label">بؤرة العيون الداخلية</string>
+    <string name="qr_pupil_square">مربع</string>
+    <string name="qr_pupil_circle">دائري</string>
+    <string name="qr_pupil_rounded">نقطة دائرية</string>
+
+    <string name="qr_alignment_follow_label">تطبيق الشكل على محددات المحاذاة</string>
+    <string name="qr_alignment_follow_desc">توحيد شكل مربعات المحاذاة مع نقاط البيانات</string>
+    <string name="qr_timing_dots_label">خطوط التوقيت المنقّطة</string>
+    <string name="qr_timing_dots_desc">رسم وحدات التوقيت كنقاط دائرية صغيرة</string>
+
+    <!-- Colors & Gradients -->
+    <string name="qr_fg_color_label">اللون الأساسي</string>
+    <string name="qr_grad_mode_label">نمط التلوين</string>
+    <string name="qr_grad_solid">لون موحد</string>
+    <string name="qr_grad_linear">تدرج خطي</string>
+    <string name="qr_grad_radial">تدرج دائري</string>
+    <string name="qr_grad_secondary_label">لون التدرج الثاني</string>
+    <string name="qr_grad_angle_label">زاوية التدرج</string>
+    <string name="qr_custom_finder_colors">ألوان مستقلة للعيون</string>
+    <string name="qr_custom_finder_colors_desc">تلوين إطار وبؤرة الزوايا بشكل منفصل</string>
+    <string name="qr_finder_frame_color_label">لون إطار العيون</string>
+    <string name="qr_finder_pupil_color_label">لون بؤرة العيون</string>
+    <string name="qr_bg_color_label">لون الخلفية</string>
+    <string name="qr_transparent_bg_label">خلفية شفافة</string>
+    <string name="qr_transparent_bg_desc">مدعومة عند التصدير بصيغة PNG و SVG</string>
+    <string name="qr_transparent_jpg_note">صيغة JPG لا تدعم الشفافية — سيتم استخدام خلفية بيضاء تلقائياً عند التصدير.</string>
+
+    <!-- Swatch Labels -->
+    <string name="qr_swatch_black">أسود</string>
+    <string name="qr_swatch_emerald">زمردي</string>
+    <string name="qr_swatch_deep_emerald">أخضر داكن</string>
+    <string name="qr_swatch_navy">كحلي</string>
+    <string name="qr_swatch_indigo">نيلي</string>
+    <string name="qr_swatch_cyan">سماوي</string>
+    <string name="qr_swatch_crimson">قرمزي</string>
+    <string name="qr_swatch_white">أبيض</string>
+    <string name="qr_swatch_ivory">عاجي</string>
+    <string name="qr_swatch_mint_bg">نعناعي</string>
+    <string name="qr_swatch_obsidian">داكن جداً</string>
+
+    <!-- Outer Frame & Caption -->
+    <string name="qr_outer_frame_label">إطار خارجي للرمز</string>
+    <string name="qr_outer_frame_desc">إضافة إطار أنيق حول الهامش الآمن</string>
+    <string name="qr_outer_frame_color_label">لون الإطار</string>
+    <string name="qr_caption_label">نص أسفل الرمز (اختياري)</string>
+    <string name="qr_caption_placeholder">مثال: امسح الرمز • Wi-Fi</string>
+    <string name="qr_quiet_zone_hint">الحد الأدنى 4 وحدات لضمان سهولة المسح.</string>
+
+    <!-- Logo & Built-in Icons -->
+    <string name="qr_logo_builtin_label">أيقونات جاهزة (Vector)</string>
+    <string name="qr_logo_upload_button">رفع SVG / PNG / JPG</string>
+    <string name="qr_logo_size_label">حجم الشعار</string>
+    <string name="qr_logo_padding_label">المساحة حول الشعار</string>
+    <string name="qr_logo_mask_label">شكل خلفية الشعار</string>
+    <string name="qr_mask_rounded">مربع ناعم</string>
+    <string name="qr_mask_circle">دائري</string>
+    <string name="qr_mask_none">بلا</string>
+    <string name="qr_logo_active_label">الشعار النشط: %1$s</string>
+
+    <!-- Export -->
+    <string name="qr_export_format_label">صيغة التصدير</string>
+    <string name="qr_export_format_png_hint">صورة عالية الدقة • تدعم الخلفية الشفافة</string>
+    <string name="qr_export_format_jpg_hint">حجم أصغر • تفرض خلفية صلبة</string>
+    <string name="qr_export_format_svg_hint">طبقات فيكتور قابلة للتعديل في Illustrator و Inkscape و Affinity</string>
+    <string name="qr_action_save_format">حفظ %1$s</string>
+    <string name="qr_action_save_as">حفظ باسم…</string>
+    <string name="qr_saved_png_ok">تم حفظ PNG في Pictures/QrCraft</string>
+    <string name="qr_saved_jpg_ok">تم حفظ JPG في Pictures/QrCraft</string>
+    <string name="qr_saved_svg_ok">تم حفظ SVG في Downloads/QrCraft</string>
+    <string name="qr_saved_as_ok">تم حفظ الملف بنجاح</string>
+    <string name="qr_saved_as_fail">تعذّر حفظ الملف في الموقع المحدد</string>
+    <string name="qr_export_error">تعذّر إنشاء ملف التصدير</string>
 </resources>

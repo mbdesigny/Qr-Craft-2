@@ -26,5 +26,6 @@ data class ScanHistoryEntity(
     val formatName: String,
     val contentType: String,
     val source: String,
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    val styleSummary: String = ""
 )

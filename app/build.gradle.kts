@@ -124,6 +124,7 @@ dependencies {
   // implementation(libs.logging.interceptor)
   implementation(libs.mlkit.barcode.scanning)
   implementation(libs.zxing.core)
+  implementation(libs.androidsvg.aar)
   // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)
   // implementation(libs.play.services.location)

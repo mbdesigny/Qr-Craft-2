@@ -232,4 +232,101 @@
     <string name="qr_share_fail">Could not share QR image</string>
     <string name="qr_share_title">Share QR Code</string>
     <string name="qr_logo_load_fail">Could not load selected logo image</string>
+    <string name="qr_logo_too_large">Selected logo file is too large (max 2 MB SVG / 12 MB image)</string>
+    <string name="qr_logo_invalid_svg">Invalid or unsupported SVG file</string>
+
+    <!-- QR Customization Tabs -->
+    <string name="qr_tab_shapes">Shapes</string>
+    <string name="qr_tab_colors">Colors</string>
+    <string name="qr_tab_frame">Frame</string>
+    <string name="qr_tab_logo">Logo</string>
+    <string name="qr_tab_export">Export</string>
+
+    <!-- Module, Finder, Alignment & Timing Shapes -->
+    <string name="qr_module_shape_label">Data Dot Shape</string>
+    <string name="qr_shape_square">Square</string>
+    <string name="qr_shape_circle">Dots</string>
+    <string name="qr_shape_rounded">Rounded</string>
+    <string name="qr_shape_h_pill">H-Pill</string>
+    <string name="qr_shape_v_pill">V-Pill</string>
+    <string name="qr_shape_diamond">Diamond</string>
+
+    <string name="qr_finder_frame_label">Finder Frame (Corners)</string>
+    <string name="qr_finder_square">Square</string>
+    <string name="qr_finder_circle">Circle</string>
+    <string name="qr_finder_rounded">Rounded</string>
+    <string name="qr_finder_leaf">Leaf</string>
+
+    <string name="qr_finder_pupil_label">Finder Pupil</string>
+    <string name="qr_pupil_square">Square</string>
+    <string name="qr_pupil_circle">Circle</string>
+    <string name="qr_pupil_rounded">Rounded</string>
+
+    <string name="qr_alignment_follow_label">Style Alignment Patterns</string>
+    <string name="qr_alignment_follow_desc">Match alignment squares to the chosen dot shape</string>
+    <string name="qr_timing_dots_label">Dotted Timing Lines</string>
+    <string name="qr_timing_dots_desc">Render timing pattern modules as small circles</string>
+
+    <!-- Colors & Gradients -->
+    <string name="qr_fg_color_label">Foreground Color</string>
+    <string name="qr_grad_mode_label">Fill Style</string>
+    <string name="qr_grad_solid">Solid</string>
+    <string name="qr_grad_linear">Linear</string>
+    <string name="qr_grad_radial">Radial</string>
+    <string name="qr_grad_secondary_label">Second Gradient Color</string>
+    <string name="qr_grad_angle_label">Gradient Angle</string>
+    <string name="qr_custom_finder_colors">Custom Finder Colors</string>
+    <string name="qr_custom_finder_colors_desc">Color corner frames &amp; pupils independently</string>
+    <string name="qr_finder_frame_color_label">Finder Frame Color</string>
+    <string name="qr_finder_pupil_color_label">Finder Pupil Color</string>
+    <string name="qr_bg_color_label">Background Color</string>
+    <string name="qr_transparent_bg_label">Transparent Background</string>
+    <string name="qr_transparent_bg_desc">Supported for PNG and SVG exports</string>
+    <string name="qr_transparent_jpg_note">JPG does not support transparency — white background will be used on export.</string>
+
+    <!-- Swatch Labels -->
+    <string name="qr_swatch_black">Black</string>
+    <string name="qr_swatch_emerald">Emerald</string>
+    <string name="qr_swatch_deep_emerald">Forest</string>
+    <string name="qr_swatch_navy">Navy</string>
+    <string name="qr_swatch_indigo">Indigo</string>
+    <string name="qr_swatch_cyan">Cyan</string>
+    <string name="qr_swatch_crimson">Crimson</string>
+    <string name="qr_swatch_white">White</string>
+    <string name="qr_swatch_ivory">Ivory</string>
+    <string name="qr_swatch_mint_bg">Mint</string>
+    <string name="qr_swatch_obsidian">Obsidian</string>
+
+    <!-- Outer Frame & Caption -->
+    <string name="qr_outer_frame_label">Outer Border Frame</string>
+    <string name="qr_outer_frame_desc">Add a rounded frame around the quiet zone</string>
+    <string name="qr_outer_frame_color_label">Frame Color</string>
+    <string name="qr_caption_label">Label Below QR (optional)</string>
+    <string name="qr_caption_placeholder">e.g. Scan Me • Wi-Fi</string>
+    <string name="qr_quiet_zone_hint">Minimum 4 modules enforced for reliable scanning.</string>
+
+    <!-- Logo & Built-in Icons -->
+    <string name="qr_logo_builtin_label">Built-in Vector Icons</string>
+    <string name="qr_logo_upload_button">Upload SVG / PNG / JPG</string>
+    <string name="qr_logo_size_label">Logo Size</string>
+    <string name="qr_logo_padding_label">Logo Padding</string>
+    <string name="qr_logo_mask_label">Logo Background Shape</string>
+    <string name="qr_mask_rounded">Rounded</string>
+    <string name="qr_mask_circle">Circle</string>
+    <string name="qr_mask_none">None</string>
+    <string name="qr_logo_active_label">Active logo: %1$s</string>
+
+    <!-- Export -->
+    <string name="qr_export_format_label">Export Format</string>
+    <string name="qr_export_format_png_hint">Lossless image • supports transparency</string>
+    <string name="qr_export_format_jpg_hint">Compact image • forces opaque background</string>
+    <string name="qr_export_format_svg_hint">Editable vector layers for Illustrator, Inkscape &amp; Affinity</string>
+    <string name="qr_action_save_format">Save %1$s</string>
+    <string name="qr_action_save_as">Save As…</string>
+    <string name="qr_saved_png_ok">PNG saved to Pictures/QrCraft</string>
+    <string name="qr_saved_jpg_ok">JPG saved to Pictures/QrCraft</string>
+    <string name="qr_saved_svg_ok">SVG saved to Downloads/QrCraft</string>
+    <string name="qr_saved_as_ok">File saved successfully</string>
+    <string name="qr_saved_as_fail">Could not save file to chosen location</string>
+    <string name="qr_export_error">Could not generate export output</string>
 </resources>
